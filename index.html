@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEON PARK — Cyberpunk Parking Sim</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════
+       START MENU SCREEN
+  ══════════════════════════════════════ -->
+  <div id="startScreen" class="screen active">
+    <div class="menu-bg-fx"></div>
+    <div class="scanlines"></div>
+
+    <div class="menu-container">
+      <div class="logo-wrap">
+        <div class="logo-sub">CYBERPUNK PARKING SIM</div>
+        <h1 class="logo-title">NEON<span class="logo-accent">PARK</span></h1>
+        <div class="logo-tagline">// PARK OR BE PARKED //</div>
+      </div>
+
+      <div class="menu-buttons">
+        <button class="btn-neon" id="btnPlay" onclick="startGame('normal')">
+          <span class="btn-icon">▶</span> PLAY NORMAL
+        </button>
+        <button class="btn-neon btn-challenge" id="btnChallenge" onclick="startGame('challenge')">
+          <span class="btn-icon">⚡</span> CHALLENGE MODE
+        </button>
+        <button class="btn-neon btn-secondary" onclick="showLeaderboard()">
+          <span class="btn-icon">🏆</span> LEADERBOARD
+        </button>
+        <button class="btn-neon btn-secondary" onclick="showControls()">
+          <span class="btn-icon">⌨</span> CONTROLS
+        </button>
+      </div>
+
+      <div class="menu-footer">
+        <span>W/A/S/D or Arrow Keys to Drive</span>
+        <span>SPACE = Handbrake &nbsp;|&nbsp; C = Camera</span>
+      </div>
+    </div>
+
+    <!-- Floating neon cars decoration -->
+    <div class="deco-cars">
+      <div class="deco-car dc1"></div>
+      <div class="deco-car dc2"></div>
+      <div class="deco-car dc3"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       LEADERBOARD SCREEN
+  ══════════════════════════════════════ -->
+  <div id="leaderboardScreen" class="screen">
+    <div class="scanlines"></div>
+    <div class="overlay-panel">
+      <h2 class="panel-title">🏆 LEADERBOARD</h2>
+      <div id="leaderboardList" class="lb-list"></div>
+      <button class="btn-neon btn-secondary mt20" onclick="hideLeaderboard()">← BACK</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       CONTROLS SCREEN
+  ══════════════════════════════════════ -->
+  <div id="controlsScreen" class="screen">
+    <div class="scanlines"></div>
+    <div class="overlay-panel">
+      <h2 class="panel-title">⌨ CONTROLS</h2>
+      <div class="controls-grid">
+        <div class="ctrl-row"><kbd>W</kbd> / <kbd>↑</kbd><span>Accelerate</span></div>
+        <div class="ctrl-row"><kbd>S</kbd> / <kbd>↓</kbd><span>Reverse / Brake</span></div>
+        <div class="ctrl-row"><kbd>A</kbd> / <kbd>←</kbd><span>Steer Left</span></div>
+        <div class="ctrl-row"><kbd>D</kbd> / <kbd>→</kbd><span>Steer Right</span></div>
+        <div class="ctrl-row"><kbd>SPACE</kbd><span>Handbrake (Drift!)</span></div>
+        <div class="ctrl-row"><kbd>C</kbd><span>Switch Camera</span></div>
+        <div class="ctrl-row"><kbd>R</kbd><span>Reset Car Position</span></div>
+        <div class="ctrl-row"><kbd>M</kbd><span>Mute / Unmute</span></div>
+      </div>
+      <button class="btn-neon btn-secondary mt20" onclick="hideControls()">← BACK</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       GAME SCREEN
+  ══════════════════════════════════════ -->
+  <div id="gameScreen" class="screen">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- HUD -->
+    <div id="hud">
+      <div class="hud-left">
+        <div class="hud-stat" id="speedDisplay">
+          <span class="hud-label">SPEED</span>
+          <span class="hud-value" id="speedVal">0</span>
+          <span class="hud-unit">km/h</span>
+        </div>
+        <div class="hud-stat" id="scoreDisplay">
+          <span class="hud-label">SCORE</span>
+          <span class="hud-value" id="scoreVal">0</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div id="missionBanner" class="mission-banner">MISSION 1 — FIND YOUR SPOT</div>
+        <div id="timerDisplay" class="timer-display">
+          <span class="hud-label">TIME</span>
+          <span id="timerVal" class="timer-val">60</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-stat">
+          <span class="hud-label">LEVEL</span>
+          <span class="hud-value" id="levelVal">1</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">CAMERA</span>
+          <span class="hud-value" id="camVal">TOP</span>
+        </div>
+        <button class="hud-btn" onclick="pauseGame()">⏸ PAUSE</button>
+        <button class="hud-btn" onclick="goToMenu()">✕ MENU</button>
+      </div>
+    </div>
+
+    <!-- Weather / Event Banner -->
+    <div id="eventBanner" class="event-banner hidden"></div>
+
+    <!-- Gear indicator -->
+    <div id="gearIndicator" class="gear-indicator">D</div>
+
+    <!-- Notification popup -->
+    <div id="notifPop" class="notif-pop hidden"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PAUSE SCREEN
+  ══════════════════════════════════════ -->
+  <div id="pauseScreen" class="screen">
+    <div class="scanlines"></div>
+    <div class="overlay-panel compact">
+      <h2 class="panel-title">⏸ PAUSED</h2>
+      <button class="btn-neon mt20" onclick="resumeGame()">▶ RESUME</button>
+      <button class="btn-neon btn-secondary" onclick="goToMenu()">✕ MAIN MENU</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       GAME OVER SCREEN
+  ══════════════════════════════════════ -->
+  <div id="gameOverScreen" class="screen">
+    <div class="scanlines"></div>
+    <div class="overlay-panel">
+      <div id="gameOverIcon" class="go-icon">💥</div>
+      <h2 class="panel-title" id="gameOverTitle">GAME OVER</h2>
+      <div class="go-stats">
+        <div class="go-stat"><span>FINAL SCORE</span><strong id="goScore">0</strong></div>
+        <div class="go-stat"><span>LEVEL REACHED</span><strong id="goLevel">1</strong></div>
+        <div class="go-stat"><span>PARKINGS DONE</span><strong id="goParkings">0</strong></div>
+        <div class="go-stat"><span>BEST SCORE</span><strong id="goBest">0</strong></div>
+      </div>
+      <input id="playerName" class="name-input" type="text" maxlength="12" placeholder="Enter your name…" />
+      <button class="btn-neon mt10" onclick="saveScoreAndReplay()">💾 SAVE &amp; REPLAY</button>
+      <button class="btn-neon btn-secondary" onclick="goToMenu()">← MAIN MENU</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PERFECT PARK OVERLAY
+  ══════════════════════════════════════ -->
+  <div id="perfectOverlay" class="perfect-overlay hidden">
+    <div class="perfect-inner">
+      <div class="perfect-title">PERFECT PARK!</div>
+      <div class="perfect-bonus">+500 BONUS</div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
